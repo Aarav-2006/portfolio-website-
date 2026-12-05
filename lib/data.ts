@@ -16,7 +16,7 @@ export const projects: Project[] = [
   {
     slug: "marc",
     title: "Marc: an AI chief of staff",
-    role: "Co-founder · Built the agent",
+    role: "Founder",
     period: "Sep 2026–present",
     status: "live",
     description:

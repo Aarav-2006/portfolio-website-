@@ -260,7 +260,7 @@ export default function MarcCaseStudy() {
               transition={{ duration: 0.7, delay: 0.6 }}
               className="grid grid-cols-2 gap-6 md:grid-cols-1"
             >
-              <Meta label="ROLE" value="Co-founder · Built the agent" />
+              <Meta label="ROLE" value="Founder" />
               <Meta label="STATUS" value="● Private pilot" />
               <Meta label="PERIOD" value="Sep 2026–present" />
               <Meta label="STACK" value="Python · FastAPI · Claude · WhatsApp" />
