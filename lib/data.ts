@@ -8,9 +8,24 @@ export type Project = {
   tags: string[];
   repo?: string;
   isVenture?: boolean;
+  flagship?: boolean; // shown as the large card above the grid, linking to its case study
+  site?: string;
 };
 
 export const projects: Project[] = [
+  {
+    slug: "marc",
+    title: "Marc: an AI chief of staff",
+    role: "Co-founder · Built the agent",
+    period: "Sep 2026–present",
+    status: "live",
+    description:
+      "Marc reads a founder's Gmail and Calendar and sends what matters on WhatsApp: the three things that matter today at 8 AM, a brief before every meeting, and every promise made over email, tracked in both directions. Read-only by design, built for founders in India.",
+    tags: ["Python", "FastAPI", "Claude", "WhatsApp Cloud API", "MCP", "Voice AI"],
+    site: "https://www.askmarcos.in",
+    isVenture: true,
+    flagship: true,
+  },
   {
     slug: "universal-compression",
     title: "AI-Based Universal Compression Platform",

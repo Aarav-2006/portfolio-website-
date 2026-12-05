@@ -2,7 +2,103 @@
 
 import { motion } from "framer-motion";
 import SectionLabel from "../components/SectionLabel";
-import { projects } from "../../lib/data";
+import MarcChat from "../components/MarcChat";
+import { projects as allProjects } from "../../lib/data";
+
+const flagship = allProjects.find((p) => p.flagship)!;
+const projects = allProjects.filter((p) => !p.flagship);
+
+// Counted from the Marc repo on 5 Dec 2026. Update when they move.
+const MARC_STATS = [
+  { value: "576", label: "OFFLINE TESTS" },
+  { value: "9.8K", label: "LINES OF PYTHON" },
+  { value: "142", label: "COMMITS" },
+  { value: "10", label: "WEEKS IN THE MAKING" },
+];
+
+function Flagship() {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 16 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "-10% 0px" }}
+      transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] as [number, number, number, number] }}
+      className="relative mt-12 overflow-hidden rounded-3xl bg-ink text-paper md:mt-16"
+    >
+      <div className="grid grid-cols-1 gap-10 p-6 md:grid-cols-12 md:gap-12 md:p-10 lg:p-14">
+        <div className="flex flex-col md:col-span-7">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-paper" />
+              <span className="mono-label text-paper">FLAGSHIP · PRIVATE PILOT</span>
+            </div>
+            <span className="mono-label text-gray-2">VENTURE</span>
+          </div>
+
+          <h3
+            className="display-italic mt-8 text-paper leading-[0.95]"
+            style={{ fontSize: "clamp(56px, 8vw, 112px)" }}
+          >
+            Marc.
+          </h3>
+          <p className="display mt-3 text-[22px] leading-[1.15] text-gray-1 md:text-[28px]">
+            An AI chief of staff,{" "}
+            <span className="italic" style={{ fontStyle: "italic" }}>
+              on WhatsApp.
+            </span>
+          </p>
+
+          <p className="mt-6 max-w-xl text-[14px] leading-[1.6] text-gray-2 md:text-[15px]">
+            {flagship.description}
+          </p>
+
+          <div className="mt-8 grid grid-cols-2 gap-px overflow-hidden rounded-2xl bg-white/10 sm:grid-cols-4">
+            {MARC_STATS.map((s) => (
+              <div key={s.label} className="bg-ink p-4">
+                <div className="display-italic text-[26px] text-paper md:text-[30px]">{s.value}</div>
+                <div className="mono-label mt-1 !text-[10px] text-gray-2">{s.label}</div>
+              </div>
+            ))}
+          </div>
+
+          <div className="mt-6 flex flex-wrap gap-x-3 gap-y-1">
+            {flagship.tags.map((t) => (
+              <span key={t} className="mono-label text-gray-2">
+                {t}
+              </span>
+            ))}
+          </div>
+
+          <div className="mt-auto flex flex-wrap gap-3 pt-10">
+            <a
+              href={`/work/${flagship.slug}/`}
+              data-cursor-hover
+              className="mono-label inline-flex items-center gap-2 rounded-full bg-paper px-5 py-3 text-ink transition-colors hover:bg-gray-1"
+            >
+              READ THE CASE STUDY →
+            </a>
+            {flagship.site && (
+              <a
+                href={flagship.site}
+                target="_blank"
+                rel="noreferrer"
+                data-cursor-hover
+                className="mono-label inline-flex items-center gap-2 rounded-full border border-white/20 px-5 py-3 text-paper transition-colors hover:bg-white/10"
+              >
+                ASKMARCOS.IN ↗
+              </a>
+            )}
+          </div>
+        </div>
+
+        <div className="flex flex-col md:col-span-5">
+          <MarcChat tone="dark" className="flex-1" />
+          <div className="mono-label mt-3 !text-[10px] text-gray-3">ILLUSTRATIVE · NAMES ARE MADE UP</div>
+        </div>
+      </div>
+    </motion.div>
+  );
+}
 
 function GitHubIcon({ className }: { className?: string }) {
   return (
@@ -30,13 +126,15 @@ export default function Now() {
       <div className="mb-10 flex items-end justify-between md:mb-14">
         <SectionLabel number="01" label="PROJECTS" />
         <span className="mono-label text-gray-3 hidden md:block">
-          {projects.length} PROJECTS · 2024–2025
+          {allProjects.length} PROJECTS · 2024–2026
         </span>
       </div>
 
       <h2 className="display max-w-3xl text-ink text-[40px] leading-[1.05] md:text-[56px] lg:text-[72px]">
         My Projects
       </h2>
+
+      <Flagship />
 
       <div className="mt-12 grid grid-cols-1 gap-px overflow-hidden rounded-2xl border bg-rule md:mt-16 md:grid-cols-2">
         {projects.map((p, i) => {
