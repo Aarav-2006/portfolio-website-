@@ -2,9 +2,9 @@
 
 import { useEffect, useMemo, useRef } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { EffectComposer, Bloom } from "@react-three/postprocessing";
 import * as THREE from "three";
-import { Environment } from "@react-three/drei";
+import { useInView, useReducedMotion } from "framer-motion";
+import CloudFallback from "../CloudFallback";
 
 /* ---------- Seeded RNG so positions are stable ---------- */
 function mulberry32(seed: number) {
@@ -67,16 +67,18 @@ function buildStates(seed: number, count: number) {
 /* ---------- Build connection edges based on proximity in RAW state ---------- */
 function buildEdges(raw: THREE.Vector3[], maxDist: number) {
   const positions: number[] = [];
+  const pairs: number[] = []; // [i, j] per edge, so updates can find each edge's endpoints
   for (let i = 0; i < raw.length; i++) {
     for (let j = i + 1; j < raw.length; j++) {
       const d = raw[i].distanceTo(raw[j]);
       if (d < maxDist) {
         positions.push(raw[i].x, raw[i].y, raw[i].z);
         positions.push(raw[j].x, raw[j].y, raw[j].z);
+        pairs.push(i, j);
       }
     }
   }
-  return new Float32Array(positions);
+  return { positions: new Float32Array(positions), pairs: new Uint16Array(pairs) };
 }
 
 /* ---------- The actual 3D content ---------- */
@@ -103,10 +105,9 @@ function PointsCloud({
     return arr;
   }, [states]);
 
-  const edgePositions = useMemo(
-    () => buildEdges(states.raw, 0.7),
-    [states]
-  );
+  const edges = useMemo(() => buildEdges(states.raw, 0.7), [states]);
+  const edgePositions = edges.positions;
+  const tmp = useMemo(() => new THREE.Vector3(), []);
 
   // Color attribute (ink for points, faint ink for edges)
   const pointColors = useMemo(() => {
@@ -146,10 +147,7 @@ function PointsCloud({
     const smooth = 0.5 - 0.5 * Math.cos(rawT * Math.PI * 2);
     cycle.current = smooth;
 
-    // Cursor proximity in 3D — project to world
     const { camera, mouse } = state;
-    const raycaster = new THREE.Raycaster();
-    raycaster.setFromCamera(mouse, camera);
 
     // For each point, blend raw -> compressed, add small drift, perturb if near cursor
     const posAttr = pointsRef.current.geometry.attributes
@@ -179,10 +177,9 @@ function PointsCloud({
         perturbZ = 0;
       if (pointer.current.active) {
         // Project point to screen, check distance to mouse, perturb
-        const pointVec = new THREE.Vector3(baseX, baseY, baseZ);
-        const projected = pointVec.clone().project(camera);
-        const dx = projected.x - mouse.x;
-        const dy = projected.y - mouse.y;
+        tmp.set(baseX, baseY, baseZ).project(camera);
+        const dx = tmp.x - mouse.x;
+        const dy = tmp.y - mouse.y;
         const dist = Math.sqrt(dx * dx + dy * dy);
         if (dist < 0.18) {
           const strength = (1 - dist / 0.18) * 0.3;
@@ -199,9 +196,10 @@ function PointsCloud({
         baseZ + perturbZ
       );
 
-      // Color/opacity: surviving points are bright, non-surviving fade with cycle
+      // Drawn on paper: survivors stay ink-dark, the rest wash out toward the page
+      // colour as the cycle compresses. (Vertex colour has no alpha, so lighter = fainter.)
       const visibility = survives ? 1 : 1 - smooth * 0.9;
-      const cVal = 0.1 + visibility * 0.9;
+      const cVal = 0.92 - visibility * 0.88;
       colAttr.setXYZ(i, cVal, cVal, cVal);
     }
     posAttr.needsUpdate = true;
@@ -214,11 +212,11 @@ function PointsCloud({
       const lineColAttr = linesRef.current.geometry.attributes
         .color as THREE.BufferAttribute;
 
-      // Each edge connects two raw indices
-      const totalEdges = edgePositions.length / 6;
+      // Each edge joins the two points recorded in edges.pairs
+      const totalEdges = edges.pairs.length / 2;
       for (let e = 0; e < totalEdges; e++) {
-        const iA = e * 2;
-        const iB = e * 2 + 1;
+        const iA = edges.pairs[e * 2];
+        const iB = edges.pairs[e * 2 + 1];
         const rawA = states.raw[iA];
         const rawB = states.raw[iB];
         const compA = states.compressed[iA];
@@ -239,7 +237,7 @@ function PointsCloud({
         linePosAttr.setXYZ(e * 2, ax, ay, az);
         linePosAttr.setXYZ(e * 2 + 1, bx, by, bz);
 
-        const v = edgeVis * 0.18; // very faint
+        const v = 1 - edgeVis * 0.2; // very faint hairline on paper; fully faded edges vanish
         lineColAttr.setXYZ(e * 2, v, v, v);
         lineColAttr.setXYZ(e * 2 + 1, v, v, v);
       }
@@ -320,11 +318,19 @@ function PointerTracker({
 export default function CompressionCloud() {
   const cycle = useRef(0);
   const pointer = useRef({ x: 0, y: 0, active: false });
+  const wrap = useRef<HTMLDivElement>(null);
+  const inView = useInView(wrap);
+  const reduceMotion = useReducedMotion();
 
   const states = useMemo(() => buildStates(42, 600), []);
 
+  if (reduceMotion) return <CloudFallback />;
+
   return (
+    <div ref={wrap} style={{ width: "100%", height: "100%" }}>
     <Canvas
+      // Render only while on screen; the hero and footer each hold a canvas.
+      frameloop={inView ? "always" : "never"}
       camera={{ position: [0, 0, 5.5], fov: 45 }}
       dpr={[1, 1.5]}
       gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
@@ -335,15 +341,7 @@ export default function CompressionCloud() {
       <directionalLight position={[3, 4, 2]} intensity={0.8} />
       <directionalLight position={[-3, -2, -1]} intensity={0.3} color="#cfd6e0" />
       <PointsCloud states={states} cycle={cycle} pointer={pointer} />
-      <EffectComposer>
-        <Bloom
-          intensity={1.1}
-          luminanceThreshold={0.2}
-          luminanceSmoothing={0.5}
-          mipmapBlur
-          radius={0.7}
-        />
-      </EffectComposer>
     </Canvas>
+    </div>
   );
 }
