@@ -35,7 +35,7 @@ export default function Footer() {
               <a
                 href="mailto:aaravjhawar578@gmail.com"
                 data-cursor-hover
-                className="mono-label text-ink transition-opacity hover:opacity-50"
+                className="mono-label inline-flex min-h-11 items-center text-ink transition-opacity hover:opacity-50"
               >
                 EMAIL ↗
               </a>
@@ -44,7 +44,7 @@ export default function Footer() {
                 target="_blank"
                 rel="noreferrer"
                 data-cursor-hover
-                className="mono-label text-ink transition-opacity hover:opacity-50"
+                className="mono-label inline-flex min-h-11 items-center text-ink transition-opacity hover:opacity-50"
               >
                 LINKEDIN ↗
               </a>
@@ -53,7 +53,7 @@ export default function Footer() {
                 target="_blank"
                 rel="noreferrer"
                 data-cursor-hover
-                className="mono-label text-ink transition-opacity hover:opacity-50"
+                className="mono-label inline-flex min-h-11 items-center text-ink transition-opacity hover:opacity-50"
               >
                 GITHUB ↗
               </a>

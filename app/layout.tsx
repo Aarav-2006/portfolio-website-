@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Fraunces, Inter, JetBrains_Mono } from "next/font/google";
 import { Analytics } from "@vercel/analytics/react";
+import CommandPalette from "./components/CommandPalette";
 import "./globals.css";
 
 const display = Fraunces({
@@ -30,35 +31,35 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: "Aarav Jhawar | AI Engineer & Portfolio",
   description:
-    "AI engineer building the AI-Based Universal Compression Platform. Knowledge graphs, ML systems, and the connective tissue between data and intelligence.",
+    "Founder of Marc, an AI chief of staff for founders on WhatsApp, now in private pilot. Built an enterprise MCP platform at Home First Finance. CS and AI at Plaksha University.",
   keywords: [
     "Aarav Jhawar",
     "Aarav Jhawar Plaksha",
     "Aarav Jhawar AI Engineer",
+    "Marc AI chief of staff",
     "Plaksha University",
     "AI Engineer",
-    "Machine Learning Engineer",
   ],
   authors: [{ name: "Aarav Jhawar", url: SITE_URL }],
-  alternates: {
-    canonical: "/",
-  },
+  // No canonical here: it would be inherited by every route. Each page sets its own.
   verification: {
     google: "1BFLxs-RileQUL2puImf2ppRRNe9o0f2JGW-U8u-Hfo",
   },
   openGraph: {
     title: "Aarav Jhawar",
     description:
-      "AI engineer building the AI-Based Universal Compression Platform.",
+      "Founder of Marc, an AI chief of staff for founders on WhatsApp. CS and AI at Plaksha University.",
     type: "website",
     url: SITE_URL,
     siteName: "Aarav Jhawar",
+    images: [{ url: "/og.png", width: 1200, height: 630, alt: "Aarav Jhawar, founder of Marc" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "Aarav Jhawar",
     description:
-      "AI engineer building the AI-Based Universal Compression Platform.",
+      "Founder of Marc, an AI chief of staff for founders on WhatsApp. CS and AI at Plaksha University.",
+    images: ["/og.png"],
   },
 };
 
@@ -67,9 +68,10 @@ const personJsonLd = {
   "@type": "Person",
   name: "Aarav Jhawar",
   url: SITE_URL,
-  jobTitle: "AI Engineer Intern",
+  jobTitle: "Founder",
+  worksFor: { "@type": "Organization", name: "Marc", url: "https://www.askmarcos.in" },
   description:
-    "Computer Science and Artificial Intelligence student at Plaksha University building AI systems, data compression platforms, and knowledge graphs.",
+    "Founder of Marc, an AI chief of staff for founders on WhatsApp. Computer Science and AI student at Plaksha University who built an enterprise MCP platform at Home First Finance.",
   alumniOf: {
     "@type": "CollegeOrUniversity",
     name: "Plaksha University",
@@ -98,6 +100,7 @@ export default function RootLayout({
       </head>
       <body className="min-h-full bg-bg text-ink">
         {children}
+        <CommandPalette />
         <Analytics />
       </body>
     </html>

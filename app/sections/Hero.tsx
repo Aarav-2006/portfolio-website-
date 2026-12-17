@@ -1,8 +1,8 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { Fragment, useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { useEffect, useState } from "react";
 import CloudFallback from "../components/CloudFallback";
 
 const CompressionCloud = dynamic(
@@ -16,30 +16,28 @@ const fadeUp = {
     opacity: 1,
     y: 0,
     transition: {
-      duration: 0.7,
-      delay: 0.4 + i * 0.04,
+      duration: 0.6,
+      delay: 0.1 + i * 0.03,
       ease: [0.22, 1, 0.36, 1] as [number, number, number, number],
     },
   }),
 };
 
+// Words are split for the staggered reveal; a real space between them keeps
+// the heading's text content readable ("Aarav Jhawar", not "AaravJhawar").
+const nameWords = ["Hi,", "I", "am", "Aarav", "Jhawar."];
+const lineWords = "I build AI products and the infrastructure beneath them.".split(" ");
+
+// Credibility across the body of work, not one project.
+const PROOF = [
+  { value: "Marc", label: "FOUNDER · PRIVATE PILOT" },
+  { value: "5", label: "WORKSTREAMS, HOME FIRST FINANCE" },
+  { value: "1st", label: "IMPACT LAB, PCC × GWIST" },
+];
+
 export default function Hero() {
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
-
-  // The greeting + name
-  const nameWords = ["Hi,", "I", "am", "Aarav", "Jhawar."];
-  // The new tagline
-  const taglineWords = [
-    "Turning",
-    "data",
-    "into",
-    "structure,",
-    "and",
-    "structure",
-    "into",
-    "intelligence.",
-  ];
 
   return (
     <section
@@ -49,9 +47,9 @@ export default function Hero() {
       <div className="relative z-10 w-full max-w-[1320px]">
         {/* The card */}
         <motion.div
-          initial={{ opacity: 0, scale: 0.96 }}
+          initial={{ opacity: 0, scale: 0.98 }}
           animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] as [number, number, number, number] }}
+          transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] as [number, number, number, number] }}
           className="relative overflow-visible rounded-3xl border bg-paper"
           style={{ borderColor: "var(--rule)" }}
         >
@@ -61,12 +59,12 @@ export default function Hero() {
           <CornerPlus className="absolute -bottom-px -left-px" />
           <CornerPlus className="absolute -bottom-px -right-px" />
 
-          {/* Top row — wordmark + nav */}
+          {/* Top row: wordmark + nav */}
           <div className="relative z-20 flex items-center justify-between px-6 pt-6 md:px-10 md:pt-8">
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              transition={{ duration: 0.6, delay: 0.8 }}
+              transition={{ duration: 0.5, delay: 0.3 }}
               className="flex items-center gap-2"
             >
               <div className="flex h-6 w-6 items-center justify-center rounded-full border border-ink">
@@ -78,7 +76,7 @@ export default function Hero() {
             <motion.nav
               initial={{ opacity: 0, y: -8 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 1.0 }}
+              transition={{ duration: 0.5, delay: 0.4 }}
               className="hidden items-center gap-6 md:flex"
             >
               {(
@@ -105,42 +103,50 @@ export default function Hero() {
           <div className="grid grid-cols-1 gap-6 px-6 pb-6 pt-8 md:grid-cols-12 md:gap-8 md:px-10 md:pb-10 md:pt-12 lg:gap-12">
             {/* Copy column */}
             <div className="md:col-span-7">
-              <h1 className="display-italic text-ink">
-                {/* Name line — slightly smaller than v1 */}
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 0.5, delay: 0.2 }}
+                className="mono-label text-gray-3"
+              >
+                CS &amp; AI AT PLAKSHA UNIVERSITY
+              </motion.div>
+
+              <h1 className="display-italic mt-5 text-ink">
                 <span
                   className="block leading-[0.95]"
                   style={{ fontSize: "clamp(40px, 7.5vw, 96px)" }}
                 >
                   {nameWords.map((w, i) => (
-                    <motion.span
-                      key={`name-${w}-${i}`}
-                      custom={i}
-                      variants={fadeUp}
-                      initial="hidden"
-                      animate="show"
-                      className="inline-block pr-[0.18em]"
-                    >
-                      {w}
-                    </motion.span>
+                    <Fragment key={`name-${i}`}>
+                      <motion.span
+                        custom={i}
+                        variants={fadeUp}
+                        initial="hidden"
+                        animate="show"
+                        className="inline-block"
+                      >
+                        {w}
+                      </motion.span>{" "}
+                    </Fragment>
                   ))}
-                </span>
-
-                {/* Tagline line — replaces the v1 "I build the structure..." */}
+                </span>{" "}
                 <span
                   className="mt-3 block leading-[1.05]"
-                  style={{ fontSize: "clamp(22px, 3.4vw, 40px)" }}
+                  style={{ fontSize: "clamp(22px, 3.2vw, 40px)" }}
                 >
-                  {taglineWords.map((w, i) => (
-                    <motion.span
-                      key={`tag-${w}-${i}`}
-                      custom={i + nameWords.length}
-                      variants={fadeUp}
-                      initial="hidden"
-                      animate="show"
-                      className="inline-block pr-[0.22em]"
-                    >
-                      {w}
-                    </motion.span>
+                  {lineWords.map((w, i) => (
+                    <Fragment key={`line-${i}`}>
+                      <motion.span
+                        custom={i + nameWords.length}
+                        variants={fadeUp}
+                        initial="hidden"
+                        animate="show"
+                        className="inline-block"
+                      >
+                        {w}
+                      </motion.span>{" "}
+                    </Fragment>
                   ))}
                 </span>
               </h1>
@@ -148,20 +154,38 @@ export default function Hero() {
               <motion.p
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.7, delay: 1.0 }}
-                className="mt-8 max-w-[560px] text-[15px] leading-[1.55] text-ink-soft md:mt-10 md:text-[16px]"
+                transition={{ duration: 0.6, delay: 0.5 }}
+                className="mt-7 max-w-[560px] text-[15px] leading-[1.55] text-ink-soft md:mt-8 md:text-[16px]"
               >
-                I'm a Computer Science and Artificial Intelligence student at
-                Plaksha University focused on building AI systems that remain
-                efficient, scalable, and useful in real-world environments. My
-                work spans machine learning infrastructure, AI-driven
-                compression, knowledge graphs, and data-intensive applications.
+                Founder of Marc, an AI chief of staff for founders on WhatsApp,
+                now in private pilot. Last summer, as the sole developer on an
+                enterprise MCP platform at Home First Finance, I wrote OAuth 2.1
+                from the spec.
               </motion.p>
+
+              {/* Proof */}
+              <motion.div
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6, delay: 0.6 }}
+                className="mt-7 grid max-w-[560px] grid-cols-3 gap-px overflow-hidden rounded-2xl border bg-rule hairline"
+              >
+                {PROOF.map((s) => (
+                  <div key={s.label} className="bg-paper p-4">
+                    <div className="display-italic text-[26px] text-ink md:text-[30px]">
+                      {s.value}
+                    </div>
+                    <div className="mono-label mt-1 !text-[10px] leading-[1.4] text-gray-3">
+                      {s.label}
+                    </div>
+                  </div>
+                ))}
+              </motion.div>
 
               <motion.div
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.7, delay: 1.15 }}
+                transition={{ duration: 0.6, delay: 0.7 }}
                 className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3"
               >
                 <a
@@ -169,36 +193,13 @@ export default function Hero() {
                   data-cursor-hover
                   className="group inline-flex h-11 items-center gap-2 rounded-full bg-ink px-5 text-paper transition-all hover:bg-ink-soft"
                 >
-                  <span className="mono-label text-paper">SEE MY WORKS</span>
+                  <span className="mono-label text-paper">SEE MY WORK</span>
                   <span className="inline-block translate-x-0 transition-transform duration-300 group-hover:translate-x-1">
                     →
                   </span>
                 </a>
 
-                {/* Temporarily hidden — CV download disabled for now
-                <a
-                  href="/Aarav_Jhawar _CV.pdf"
-                  target="_blank"
-                  rel="noreferrer"
-                  data-cursor-hover
-                  className="group inline-flex h-11 items-center gap-2 rounded-full border px-5 text-ink transition-colors hover:bg-paper"
-                  style={{ borderColor: "var(--rule)" }}
-                >
-                  <svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.6"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    className="h-3.5 w-3.5"
-                    aria-hidden
-                  >
-                    <path d="M12 3v12m0 0l-4-4m4 4l4-4M5 21h14" />
-                  </svg>
-                  <span className="mono-label text-ink">DOWNLOAD CV</span>
-                </a>
-                */}
+                {/* CV download is hidden on purpose, and the PDF is no longer served. */}
 
                 <div className="flex items-center gap-2">
                   <span className="h-1.5 w-1.5 rounded-full bg-ink" />
@@ -214,8 +215,8 @@ export default function Hero() {
               <motion.div
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
-                transition={{ duration: 1.4, delay: 0.6 }}
-                className="relative -mr-16 -mt-8 h-[420px] w-[calc(100%+4rem)] md:h-[520px] md:-mr-32 md:-mt-16"
+                transition={{ duration: 1.2, delay: 0.5 }}
+                className="relative -mr-16 -mt-8 h-[360px] w-[calc(100%+4rem)] md:h-[520px] md:-mr-32 md:-mt-16"
               >
                 {mounted && <CompressionCloud />}
 
@@ -238,46 +239,38 @@ export default function Hero() {
             </div>
           </div>
 
-          {/* Bottom row — social + scroll cue */}
-          <div className="flex items-end justify-between border-t px-6 py-4 md:px-10 md:py-5 hairline">
+          {/* Bottom row: social + scroll cue */}
+          <div className="flex items-end justify-between border-t px-6 py-2 md:px-10 md:py-3 hairline">
             <motion.div
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.6, delay: 1.2 }}
-              className="flex flex-wrap items-center gap-x-6 gap-y-2"
+              transition={{ duration: 0.5, delay: 0.8 }}
+              className="flex flex-wrap items-center gap-x-6"
             >
-              <a
-                href="https://github.com/Aarav-2006"
-                target="_blank"
-                rel="noreferrer"
-                data-cursor-hover
-                className="mono-label text-ink transition-opacity hover:opacity-50"
-              >
-                GITHUB /
-              </a>
-              <a
-                href="https://linkedin.com/in/aarav-jhawar-a9a9b5276"
-                target="_blank"
-                rel="noreferrer"
-                data-cursor-hover
-                className="mono-label text-ink transition-opacity hover:opacity-50"
-              >
-                LINKEDIN /
-              </a>
-              <a
-                href="mailto:aaravjhawar578@gmail.com"
-                data-cursor-hover
-                className="mono-label text-ink transition-opacity hover:opacity-50"
-              >
-                EMAIL /
-              </a>
+              {(
+                [
+                  { label: "GITHUB /", href: "https://github.com/Aarav-2006", external: true },
+                  { label: "LINKEDIN /", href: "https://linkedin.com/in/aarav-jhawar-a9a9b5276", external: true },
+                  { label: "EMAIL /", href: "mailto:aaravjhawar578@gmail.com", external: false },
+                ] as const
+              ).map(({ label, href, external }) => (
+                <a
+                  key={label}
+                  href={href}
+                  {...(external ? { target: "_blank", rel: "noreferrer" } : {})}
+                  data-cursor-hover
+                  className="mono-label inline-flex min-h-11 items-center text-ink transition-opacity hover:opacity-50"
+                >
+                  {label}
+                </a>
+              ))}
             </motion.div>
 
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              transition={{ duration: 0.6, delay: 1.4 }}
-              className="mono-label text-gray-3"
+              transition={{ duration: 0.5, delay: 0.9 }}
+              className="mono-label pb-3 text-gray-3"
             >
               SCROLL FOR MORE
             </motion.div>

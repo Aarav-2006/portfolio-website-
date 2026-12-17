@@ -4,11 +4,13 @@ export type Project = {
   role: string;
   period: string;
   status: "live" | "in-progress" | "archived";
+  statusLabel?: string; // overrides the label derived from status, e.g. "PRIVATE PILOT"
   description: string; // the "so what"
   tags: string[];
   repo?: string;
   isVenture?: boolean;
-  flagship?: boolean; // shown as the large card above the grid, linking to its case study
+  caseStudy?: boolean; // card links to /work/<slug>/ instead of a repo
+  flagship?: boolean; // shown as the large dark panel above the grid
   site?: string;
 };
 
@@ -19,12 +21,24 @@ export const projects: Project[] = [
     role: "Founder",
     period: "Sep 2026–present",
     status: "live",
+    statusLabel: "PRIVATE PILOT",
     description:
-      "Marc reads a founder's Gmail and Calendar and sends what matters on WhatsApp: the three things that matter today at 8 AM, a brief before every meeting, and every promise made over email, tracked in both directions. Read-only by design, built for founders in India.",
+      "Marc reads a founder's Gmail and Calendar and sends what matters on WhatsApp: the three things that matter at 8 AM, a brief before every meeting, and every promise made over email, tracked in both directions. Read-only by design, built for founders in India.",
     tags: ["Python", "FastAPI", "Claude", "WhatsApp Cloud API", "MCP", "Voice AI"],
     site: "https://www.askmarcos.in",
     isVenture: true,
+    caseStudy: true,
     flagship: true,
+  },
+  {
+    slug: "enterprise-ai-data-intelligence-platform",
+    title: "Enterprise AI Data Intelligence Platform (MCP)",
+    role: "Sole developer · Home First Finance",
+    period: "Jun 2026–Jul 2026",
+    status: "archived",
+    description:
+      "A Model Context Protocol platform that lets Claude run enterprise dataset workflows through authenticated tools. OAuth 2.1 with PKCE, JWT, MFA and RBAC guard every endpoint, and an AI pipeline profiles, transforms and publishes sanitized datasets into PostgreSQL.",
+    tags: ["Python", "MCP", "OAuth 2.1", "PostgreSQL"],
   },
   {
     slug: "universal-compression",
@@ -33,10 +47,10 @@ export const projects: Project[] = [
     period: "2025–present",
     status: "live",
     description:
-      "An AI-driven data compression platform focused on reducing storage and transmission costs while preserving task-level information fidelity. Targeting AI workloads and large-scale data systems where the trade-off between ratio, quality, and compute actually matters.",
+      "An AI-driven compression platform that cuts storage and transmission cost while preserving task-level fidelity, aimed at AI workloads where the trade-off between ratio, quality and compute actually matters.",
     tags: ["AI", "Compression", "Python", "PyTorch"],
-    repo: "https://github.com/Aarav-2006",
     isVenture: true,
+    caseStudy: true,
   },
   {
     slug: "knowledge-map",
@@ -45,19 +59,9 @@ export const projects: Project[] = [
     period: "2025–present",
     status: "in-progress",
     description:
-      "A connected, intelligent course knowledge graph that's queryable, visualisable, interoperable, and reusable. Built on Schema.org and RDF to link academic data with external educational ontologies and Linked Data sources, with downstream applications in recommendation systems and AI tutoring.",
+      "A course knowledge graph you can query, visualise and reuse. Built on Schema.org and RDF and linked to external educational ontologies, with applications in recommendation and AI tutoring.",
     tags: ["RDF", "Schema.org", "Ontology", "Python"],
     repo: "https://github.com/Aarav-2006/Knowledge-map",
-  },
-  {
-    slug: "enterprise-ai-data-intelligence-platform",
-    title: "Enterprise AI Data Intelligence Platform (MCP)",
-    role: "Builder",
-    period: "Jun 2026–Jul 2026",
-    status: "archived",
-    description:
-      "A secure Model Context Protocol (MCP) platform that lets LLMs like Claude interact with enterprise datasets through authenticated AI tools. Combines OAuth 2.1 (PKCE), JWT, MFA, and RBAC for enterprise-grade access control with an AI-driven pipeline that understands, transforms, and publishes sanitized datasets into PostgreSQL, exposed as a secure remote HTTP MCP server for Claude Desktop.",
-    tags: ["Python", "MCP", "OAuth 2.1", "PostgreSQL"],
   },
   {
     slug: "early-failure-prediction",
@@ -66,7 +70,7 @@ export const projects: Project[] = [
     period: "Jan 2025–May 2025",
     status: "archived",
     description:
-      "A probabilistic sequence model trained on the HDFS log dataset to predict system failures before they happen. Built end-to-end (preprocessing, modelling, evaluation) with a focus on early-window precision.",
+      "A probabilistic sequence model trained on the HDFS log dataset to predict system failures before they happen. Built end to end (preprocessing, modelling, evaluation) with a focus on early-window precision.",
     tags: ["Jupyter", "ML", "HDFS", "Probabilistic Models"],
     repo: "https://github.com/Aarav-2006/Early-Failure-Prediction-system",
   },
@@ -77,11 +81,22 @@ export const projects: Project[] = [
     period: "2024",
     status: "archived",
     description:
-      "A scalable Gmail contact intelligence pipeline processing 100,000+ business emails. Includes OAuth auth, resumable checkpointing, contact deduplication, and structured output for downstream applications.",
+      "A Gmail contact-intelligence pipeline that processes 100,000+ business emails, with OAuth, resumable checkpointing, contact deduplication and structured output.",
     tags: ["Python", "Gmail API", "OAuth", "Pipelines"],
     repo: "https://github.com/Aarav-2006/Enterprise-Email-Contact-Intelligence-System",
   },
 ];
+
+// Measured 16 Dec 2026 on Marc's origin/main: passed count from `pytest -q`
+// (offline, no network), lines in agent/app/*.py, `git rev-list --count`.
+// Re-measure all of them and bump MARC_STATS_AS_OF together.
+export const MARC_STATS = [
+  { value: "760", label: "OFFLINE TESTS" },
+  { value: "9.8K", label: "LINES OF PYTHON" },
+  { value: "143", label: "COMMITS" },
+  { value: "10", label: "WEEKS, FIRST COMMIT TO PILOT" },
+];
+export const MARC_STATS_AS_OF = "16 DEC 2026";
 
 export const awards = [
   {
@@ -92,17 +107,17 @@ export const awards = [
   {
     title: "VC Capstone · Bhavish Sood",
     place: "2nd place",
-    body: "Conducted a VC-style investment analysis on a deep-tech defence startup, covering PMF, KPIs, market size, and financial performance. Synthesised a final recommendation for a panel of VC professionals.",
+    body: "Ran a VC-style investment analysis of a deep-tech defence startup, covering PMF, KPIs, market size and financials, and presented an invest-or-pass recommendation to a panel of VC professionals.",
   },
   {
-    title: "Casecade (PCC)",
+    title: "Cascade (PCC)",
     place: "3rd place",
-    body: "Built an AI agent trained to evaluate companies based on investor-focused factors. Shipped a working evaluation pipeline in a competitive cohort.",
+    body: "Built an AI agent that evaluates companies against investor-focused factors, and shipped a working evaluation pipeline in a competitive cohort.",
   },
   {
     title: "Startup Sprint (E-Cell, Plaksha)",
     place: "2nd place",
-    body: "Built an MVP for a cross-platform profile viewing experience for seminars and events.",
+    body: "Co-built Proximity+, an MVP for a cross-platform profile-viewing experience at seminars and events.",
   },
 ];
 
@@ -122,44 +137,29 @@ export const experience: ExperienceEntry[] = [
     org: "Home First Finance",
     period: "May 2026–Jul 2026",
     overview:
-      "Sole developer across five engineering workstreams spanning enterprise AI infrastructure, protocol-level security, real-time systems, retrieval-augmented generation, and applied data taxonomy. Reported into three different mentors on parallel tracks.",
+      "Sole developer on five workstreams across enterprise AI, security, real-time systems and retrieval, reporting to three mentors.",
     highlights: [
-      "Designed and built an enterprise MCP (Model Context Protocol) platform in Python, FastMCP, Starlette, and Uvicorn over PostgreSQL, exposing authenticated MCP tools that let Claude Desktop run a dataset's full lifecycle end to end: ingestion, profiling, business-rule generation, transformation planning, approval, and publishing.",
-      "Implemented a protocol-level authentication layer from the OAuth 2.1 specification, not a vendor SDK. It uses the Authorization Code Flow with PKCE, JWT access tokens, Google Authenticator TOTP-based MFA, and role-based access control to secure every MCP tool and OAuth endpoint.",
-      "Designed the relational schema and service-repository architecture (psycopg2 over PostgreSQL) covering users, roles, permissions, sessions, uploads, dataset understanding, and business rules, keeping planning, execution, approval, and publishing as independently auditable services.",
-      "Shipped a production-ready WebRTC video-conferencing platform (Django, React, Stream Video SDK) with invite-based meeting workflows, browser-native recording, responsive multi-participant layouts, and a Puppeteer suite for automated end-to-end testing.",
-      "Built an enterprise RAG platform (LangChain, FAISS, HuggingFace Sentence-Transformers, Gemini 2.5 Flash) that chunks and embeds uploaded PDFs into a semantic vector index and answers natural-language questions grounded strictly in retrieved context to minimize hallucination.",
-      "Architected a five-agent autonomous software-engineering system (FastAPI, Qdrant, Sentence-Transformers) made up of Requirements, Retrieval, Architecture, Validation, and Sandbox agents. It indexes a codebase, proposes implementation plans from retrieved context, and verifies generated code via automated sandbox compilation before it reaches a developer; validated against real-world repositories including Chatwoot.",
-      "Ran a production taxonomy and schema gap analysis for DocIQ, HomeFirst's document-processing platform, mapping document variants to reusable parent schemas, quantifying coverage against the production inventory, and prioritizing new-schema recommendations by document frequency.",
+      "Built an enterprise MCP platform (Python, FastMCP, Starlette, PostgreSQL): 10 to 12 authenticated tools that let Claude Desktop take a dataset from ingestion and profiling through rule generation, transformation, approval and publishing, each stage its own auditable service.",
+      "Wrote the auth layer from the OAuth 2.1 spec instead of a vendor SDK: Authorization Code Flow with PKCE, JWT access tokens, TOTP MFA and role-based access control on every tool and endpoint.",
+      "Shipped a multi-party WebRTC video platform (Django, React, Stream SDK) with single-use invites redeemed in atomic PostgreSQL transactions, browser-native recording and Puppeteer end-to-end tests. Diagnosed and fixed 7 cross-stack defects, including a token and room-ID mismatch and TLS/SNI filtering that blocked peer connections.",
+      "Built a RAG system (LangChain, FAISS, MiniLM, Gemini 2.5 Flash) that answers only from retrieved PDF context, to cut hallucination.",
+      "Designed a five-agent engineering assistant (FastAPI, Qdrant) that plans from retrieved codebase context and compiles generated code in a sandbox before a developer sees it. Validated on Chatwoot.",
+      "Analysed DocIQ's production document inventory against its taxonomy, mapped variants to reusable schemas, and ranked the gaps by document frequency.",
     ],
     learned:
-      "How to design and secure a system end-to-end rather than just make it work. Building OAuth 2.1 with PKCE and MFA from the specification, not a library, exposed exactly where code that runs differs from code that's safe to hand to an LLM client. Running five workstreams in parallel across three mentors also forced me to scope ruthlessly and keep interfaces clean between systems I couldn't hold in my head all at once.",
+      "Writing OAuth 2.1 with PKCE and MFA from the spec, not a library, showed me where code that runs differs from code that is safe to hand to an LLM client. Five parallel workstreams under three mentors forced tight scoping and clean interfaces.",
     mattered:
-      "My first time owning production infrastructure alone, across multiple concurrent systems, with security and auditability treated as first-class requirements rather than afterthoughts. It reframed how I approach every system I've built since: the security boundary gets designed first, not bolted on last.",
+      "My first time owning production infrastructure alone, with security and auditability as requirements from day one. The security boundary now gets designed first, not bolted on last.",
   },
   {
     role: "Student Intern",
     org: "Nippon India Mutual Fund",
     period: "Jun 2023–Jul 2023",
     overview:
-      "Conducted exploratory data analysis on real fund-house datasets and authored a research report on the impact of robo-advisory on young investors in India.",
+      "Ran exploratory data analysis on real fund-house datasets and wrote a research report on how robo-advisory affects young investors in India.",
     learned:
-      "How institutional data pipelines work in practice, and what it actually takes to translate raw financial data into insights that decision-makers act on.",
+      "How institutional data pipelines work in practice, and what it takes to turn raw financial data into insights decision-makers act on.",
     mattered:
-      "My first exposure to production-grade financial data. It sharpened my instinct for what 'clean enough' means in the real world, which no classroom dataset ever does.",
+      "My first exposure to production-grade financial data. It sharpened my instinct for what 'clean enough' means in the real world, which no classroom dataset does.",
   },
 ];
-
-export const skills = {
-  languages: [
-    { name: "Python", size: "lg" as const },
-    { name: "C / C++", size: "sm" as const },
-    { name: "HTML / CSS", size: "sm" as const },
-  ],
-  technologies: [
-    { name: "Machine Learning", size: "md" as const },
-    { name: "RDF", size: "md" as const },
-    { name: "Exploratory Data Analysis", size: "md" as const },
-    { name: "Ontology Mapping", size: "sm" as const },
-  ],
-};

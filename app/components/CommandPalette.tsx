@@ -30,9 +30,11 @@ export default function CommandPalette() {
   const [activeIndex, setActiveIndex] = useState(0);
   const [copied, setCopied] = useState(false);
   const [isMac, setIsMac] = useState(true);
+  const [coarse, setCoarse] = useState(false); // touch device: don't summon the keyboard
 
   useEffect(() => {
     setIsMac(/Mac|iPod|iPhone|iPad/.test(navigator.platform));
+    setCoarse(window.matchMedia("(pointer: coarse)").matches);
   }, []);
 
   const close = useCallback(() => {
@@ -46,7 +48,8 @@ export default function CommandPalette() {
     (hash: string) => {
       close();
       window.requestAnimationFrame(() => {
-        window.location.hash = hash;
+        // Absolute so it also works from /work/* pages; same-page on the homepage.
+        window.location.href = `/${hash}`;
       });
     },
     [close]
@@ -160,16 +163,21 @@ export default function CommandPalette() {
 
   return (
     <>
-      {/* Discoverability trigger — desktop only */}
+      {/* Trigger: "MENU" on phones (the top nav is hidden there), "QUICK NAV ⌘K" on desktop */}
       <button
         onClick={() => setIsOpen(true)}
         data-cursor-hover
-        className="fixed bottom-5 right-5 z-40 hidden items-center gap-2 rounded-full border bg-paper px-4 py-2.5 shadow-sm transition-colors hover:bg-bg md:flex"
+        aria-label="Open navigation"
+        aria-haspopup="dialog"
+        className="fixed bottom-4 right-4 z-40 flex min-h-11 items-center gap-2 rounded-full border bg-paper px-4 py-2.5 shadow-sm transition-colors hover:bg-bg md:bottom-5 md:right-5"
         style={{ borderColor: "var(--rule)" }}
       >
-        <span className="mono-label text-ink-soft">QUICK NAV</span>
+        <span className="mono-label text-ink-soft">
+          <span className="md:hidden">MENU</span>
+          <span className="hidden md:inline">QUICK NAV</span>
+        </span>
         <span
-          className="mono-label flex items-center gap-0.5 rounded border px-1.5 py-0.5 text-gray-3"
+          className="mono-label hidden items-center gap-0.5 rounded border px-1.5 py-0.5 text-gray-3 md:flex"
           style={{ borderColor: "var(--rule)" }}
         >
           {isMac ? "⌘" : "CTRL"} K
@@ -211,7 +219,7 @@ export default function CommandPalette() {
                 <div className="flex items-center gap-3 border-b px-5 py-4 hairline">
                   <span className="mono-label text-gray-3">→</span>
                   <input
-                    autoFocus
+                    autoFocus={!coarse}
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
                     placeholder="Type a command..."

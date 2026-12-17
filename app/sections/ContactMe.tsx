@@ -150,7 +150,7 @@ export default function ContactMe() {
         <ContactCard
           icon={<LinkedInIcon className="h-12 w-12 md:h-14 md:w-14" />}
           label="LINKEDIN"
-          value="linkedin.com/in/aarav-jhawar"
+          value="linkedin.com/in/aarav-jhawar-a9a9b5276"
           href="https://linkedin.com/in/aarav-jhawar-a9a9b5276"
           note="Or, if you prefer the long-form."
           external

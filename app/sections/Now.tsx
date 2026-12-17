@@ -3,18 +3,10 @@
 import { motion } from "framer-motion";
 import SectionLabel from "../components/SectionLabel";
 import MarcChat from "../components/MarcChat";
-import { projects as allProjects } from "../../lib/data";
+import { MARC_STATS, MARC_STATS_AS_OF, projects as allProjects } from "../../lib/data";
 
 const flagship = allProjects.find((p) => p.flagship)!;
 const projects = allProjects.filter((p) => !p.flagship);
-
-// Counted from the Marc repo on 5 Dec 2026. Update when they move.
-const MARC_STATS = [
-  { value: "576", label: "OFFLINE TESTS" },
-  { value: "9.8K", label: "LINES OF PYTHON" },
-  { value: "142", label: "COMMITS" },
-  { value: "10", label: "WEEKS IN THE MAKING" },
-];
 
 function Flagship() {
   return (
@@ -30,7 +22,7 @@ function Flagship() {
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-paper" />
-              <span className="mono-label text-paper">FLAGSHIP · PRIVATE PILOT</span>
+              <span className="mono-label text-paper">FLAGSHIP · {flagship.statusLabel}</span>
             </div>
             <span className="mono-label text-gray-2">VENTURE</span>
           </div>
@@ -56,9 +48,12 @@ function Flagship() {
             {MARC_STATS.map((s) => (
               <div key={s.label} className="bg-ink p-4">
                 <div className="display-italic text-[26px] text-paper md:text-[30px]">{s.value}</div>
-                <div className="mono-label mt-1 !text-[10px] text-gray-2">{s.label}</div>
+                <div className="mono-label mt-1 !text-[10px] leading-[1.4] text-gray-2">{s.label}</div>
               </div>
             ))}
+          </div>
+          <div className="mono-label mt-2 !text-[11px] text-gray-3">
+            MEASURED {MARC_STATS_AS_OF} · PRIVATE REPO · WALKTHROUGH ON REQUEST
           </div>
 
           <div className="mt-6 flex flex-wrap gap-x-3 gap-y-1">
@@ -73,7 +68,7 @@ function Flagship() {
             <a
               href={`/work/${flagship.slug}/`}
               data-cursor-hover
-              className="mono-label inline-flex items-center gap-2 rounded-full bg-paper px-5 py-3 text-ink transition-colors hover:bg-gray-1"
+              className="mono-label inline-flex min-h-11 items-center gap-2 rounded-full bg-paper px-5 py-3 text-ink transition-colors hover:bg-gray-1"
             >
               READ THE CASE STUDY →
             </a>
@@ -83,7 +78,7 @@ function Flagship() {
                 target="_blank"
                 rel="noreferrer"
                 data-cursor-hover
-                className="mono-label inline-flex items-center gap-2 rounded-full border border-white/20 px-5 py-3 text-paper transition-colors hover:bg-white/10"
+                className="mono-label inline-flex min-h-11 items-center gap-2 rounded-full border border-white/20 px-5 py-3 text-paper transition-colors hover:bg-white/10"
               >
                 ASKMARCOS.IN ↗
               </a>
@@ -117,7 +112,15 @@ function GitHubIcon({ className }: { className?: string }) {
   );
 }
 
+const STATUS_LABEL = {
+  live: "LIVE",
+  "in-progress": "IN PROGRESS",
+  archived: "ARCHIVED",
+} as const;
+
 export default function Now() {
+  const last = projects.length - 1;
+
   return (
     <section
       id="work"
@@ -136,18 +139,21 @@ export default function Now() {
 
       <Flagship />
 
-      <div className="mt-12 grid grid-cols-1 gap-px overflow-hidden rounded-2xl border bg-rule md:mt-16 md:grid-cols-2">
+      <div className="mt-12 grid grid-cols-1 gap-px overflow-hidden rounded-2xl border bg-rule hairline md:mt-16 md:grid-cols-2">
         {projects.map((p, i) => {
-          const isLastOdd =
-            i === projects.length - 1 && projects.length % 2 !== 0;
-          const cardProps = p.repo
-            ? {
-                href: p.repo,
-                target: "_blank" as const,
-                rel: "noreferrer",
-                "data-cursor-hover": true,
-              }
-            : {};
+          // If the grid has an odd count, the last card fills its row.
+          const wide = i === last && projects.length % 2 === 1;
+          const cardProps = p.caseStudy
+            ? { href: `/work/${p.slug}/`, "data-cursor-hover": true }
+            : p.repo
+              ? {
+                  href: p.repo,
+                  target: "_blank" as const,
+                  rel: "noreferrer",
+                  "data-cursor-hover": true,
+                }
+              : {};
+          const clickable = Boolean(p.caseStudy || p.repo);
 
           return (
             <motion.a
@@ -162,25 +168,19 @@ export default function Now() {
                 ease: [0.22, 1, 0.36, 1] as [number, number, number, number],
               }}
               className={`group relative flex flex-col bg-paper p-6 transition-all hover:bg-bg md:p-8 ${
-                p.repo ? "" : "cursor-default"
-              } ${isLastOdd ? "md:col-span-2" : ""}`}
+                clickable ? "" : "cursor-default"
+              } ${wide ? "md:col-span-2" : ""}`}
             >
               {/* Status row */}
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <span
                     className={`h-1.5 w-1.5 rounded-full ${
-                      p.status === "live"
-                        ? "bg-ink animate-pulse"
-                        : "bg-gray-2"
+                      p.status === "live" ? "bg-ink animate-pulse" : "bg-gray-2"
                     }`}
                   />
                   <span className="mono-label text-gray-3">
-                    {p.status === "live"
-                      ? "LIVE"
-                      : p.status === "in-progress"
-                        ? "IN PROGRESS"
-                        : "ARCHIVED"}
+                    {p.statusLabel ?? STATUS_LABEL[p.status]}
                   </span>
                 </div>
                 {p.isVenture && (
@@ -191,8 +191,13 @@ export default function Now() {
               <h3 className="display mt-6 text-[26px] leading-[1.1] text-ink md:text-[32px] lg:text-[36px]">
                 {p.title}
               </h3>
+              <div className="mono-label mt-2 text-gray-3">{p.role}</div>
 
-              <p className="mt-4 flex-1 text-[14px] leading-[1.55] text-ink-soft md:text-[15px]">
+              <p
+                className={`mt-4 flex-1 text-[14px] leading-[1.55] text-ink-soft md:text-[15px] ${
+                  wide ? "max-w-3xl" : ""
+                }`}
+              >
                 {p.description}
               </p>
 
@@ -206,11 +211,17 @@ export default function Now() {
 
               <div className="mt-8 flex items-end justify-between border-t pt-4 hairline">
                 <span className="mono-label text-gray-3">{p.period}</span>
-                {p.repo && (
-                  <span className="inline-flex items-center gap-2 transition-transform duration-300 group-hover:translate-x-1">
-                    <GitHubIcon className="h-3.5 w-3.5 text-ink" />
-                    <span className="mono-label text-ink">GITHUB ↗</span>
+                {p.caseStudy ? (
+                  <span className="mono-label text-ink transition-transform duration-300 group-hover:translate-x-1">
+                    CASE STUDY →
                   </span>
+                ) : (
+                  p.repo && (
+                    <span className="inline-flex items-center gap-2 transition-transform duration-300 group-hover:translate-x-1">
+                      <GitHubIcon className="h-3.5 w-3.5 text-ink" />
+                      <span className="mono-label text-ink">GITHUB ↗</span>
+                    </span>
+                  )
                 )}
               </div>
             </motion.a>

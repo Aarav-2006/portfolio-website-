@@ -50,13 +50,21 @@ export default function CompressionCaseStudy() {
           <span className="mono-label text-ink">AARAV</span>
         </a>
         <nav className="hidden items-center gap-6 md:flex">
-          {["HOME", "NOW", "WORK", "AWARDS", "CONNECT"].map((l) => (
+          {(
+            [
+              ["HOME", "top"],
+              ["PROJECTS", "work"],
+              ["EXPERIENCE", "experience"],
+              ["AWARDS", "awards"],
+              ["CONTACT", "contact"],
+            ] as const
+          ).map(([label, id]) => (
             <a
-              key={l}
-              href={`/#${l.toLowerCase()}`}
+              key={id}
+              href={`/#${id}`}
               className="mono-label text-ink transition-opacity hover:opacity-50"
             >
-              {l}
+              {label}
             </a>
           ))}
         </nav>
@@ -359,7 +367,7 @@ export default function CompressionCaseStudy() {
               Aarav Jhawar.
             </a>
             <p className="mono-label text-gray-3">
-              © 2026 · BUILT IN PLAKSHA · DEPLOYED FROM EVERYWHERE
+              2026. BUILDING TOWARDS THE FUTURE
             </p>
           </div>
         </div>

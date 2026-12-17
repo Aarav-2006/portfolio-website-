@@ -6,6 +6,7 @@ import CornerCrosshairs from "../../components/CornerCrosshairs";
 import BackgroundLayer from "../../components/BackgroundLayer";
 import { SectionDivider } from "../../components/SectionLabel";
 import MarcChat from "../../components/MarcChat";
+import { MARC_STATS, MARC_STATS_AS_OF } from "../../../lib/data";
 
 const ease = [0.22, 1, 0.36, 1] as [number, number, number, number];
 const SITE = "https://www.askmarcos.in";
@@ -106,17 +107,12 @@ const TECH = [
       "Onboarding is a ten-minute voice conversation in the browser that builds the founder's profile from about twenty questions.",
       "An in-house voice service on Pipecat, with Sarvam speech-to-text for Indian code-mixed speech and Cartesia text-to-speech, much cheaper per call than a hosted voice platform.",
       "The brief is rendered as an iPhone lock-screen image with Pillow, in the landing page's night palette.",
-      "576 offline tests that need no network, including messy real-life scenarios, run before anything ships.",
+      `${MARC_STATS[0].value} offline tests that need no network, including messy real-life scenarios, run before anything ships.`,
     ],
   },
 ];
 
-const NUMBERS = [
-  { value: "576", label: "OFFLINE TESTS" },
-  { value: "9.8K", label: "LINES OF PYTHON" },
-  { value: "142", label: "COMMITS" },
-  { value: "10", label: "WEEKS, FIRST COMMIT TO PILOT" },
-];
+const NUMBERS = MARC_STATS; // single source in lib/data.ts, shared with the homepage hero
 
 const DECISIONS = [
   {
@@ -428,7 +424,7 @@ export default function MarcCaseStudy() {
 
       {/* By the numbers */}
       <section className={section}>
-        <Label>BY THE NUMBERS</Label>
+        <Label>BY THE NUMBERS · MEASURED {MARC_STATS_AS_OF}</Label>
         <div className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border bg-rule md:grid-cols-4">
           {NUMBERS.map((n, i) => (
             <motion.div key={n.label} {...reveal(i)} className="bg-paper p-6 md:p-10">
@@ -526,7 +522,7 @@ export default function MarcCaseStudy() {
             <a href="/" data-cursor-hover className="display-italic text-[28px] text-ink md:text-[36px]">
               Aarav Jhawar.
             </a>
-            <p className="mono-label text-gray-3">© 2026 · BUILT IN PLAKSHA · DEPLOYED FROM EVERYWHERE</p>
+            <p className="mono-label text-gray-3">2026. BUILDING TOWARDS THE FUTURE</p>
           </div>
         </div>
       </footer>
